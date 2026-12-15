@@ -67,6 +67,8 @@ See the [Bootstrap subsystem docs](docs/bootstrap.md) for the full option refere
 
 ## Development
 
+Developing envctl needs Node.js 26+ and pnpm 12+: `packageManager` pins pnpm 12.22.0, and pnpm 10 can't switch itself to a pnpm 12 pin. (Installing the published CLI works with any pnpm.)
+
 ```bash
 pnpm install
 pnpm build         # tsc → dist/
