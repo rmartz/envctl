@@ -24,14 +24,24 @@ function containsObjectLiteral(
 
 /**
  * True when `init` is an anonymous function or class, which takes its `.name`
- * from the variable: returning it directly would change that name.
+ * from the variable: returning it directly would change that name. Looks
+ * through type-only wrappers (`as`, `satisfies`, `!`, `<T>`), which erase at
+ * compile time and so leave the naming in place.
  */
 function namesAnonymousValue(init: TSESTree.Expression): boolean {
+  let value = init;
+  while (
+    value.type === AST_NODE_TYPES.TSAsExpression ||
+    value.type === AST_NODE_TYPES.TSSatisfiesExpression ||
+    value.type === AST_NODE_TYPES.TSNonNullExpression ||
+    value.type === AST_NODE_TYPES.TSTypeAssertion
+  )
+    value = value.expression;
   return (
-    init.type === AST_NODE_TYPES.ArrowFunctionExpression ||
-    ((init.type === AST_NODE_TYPES.FunctionExpression ||
-      init.type === AST_NODE_TYPES.ClassExpression) &&
-      init.id === null)
+    value.type === AST_NODE_TYPES.ArrowFunctionExpression ||
+    ((value.type === AST_NODE_TYPES.FunctionExpression ||
+      value.type === AST_NODE_TYPES.ClassExpression) &&
+      value.id === null)
   );
 }
 

@@ -6,15 +6,17 @@ import tseslint from "typescript-eslint";
 import { localPlugin } from "./eslint-rules/index.ts";
 
 // Conventions from AGENTS.md (Code Conventions, TypeScript, Testing), enforced
-// so review never has to catch them by eye. A later block that sets `no-restricted-syntax` replaces this list
-// rather than adding to it, so such a block spreads it back in.
+// so review never has to catch them by eye. A later block that sets
+// `no-restricted-syntax` replaces this list rather than adding to it, so such
+// a block spreads it back in.
 const conventionRestrictions = [
   {
     selector: "ExportDefaultDeclaration",
     message: "Use a named export, not a default export.",
   },
   {
-    selector: "ExportSpecifier[exported.name='default']",
+    selector:
+      "ExportSpecifier[exported.name='default'], ExportSpecifier[exported.value='default'], ExportAllDeclaration[exported.name='default']",
     message: "Use a named export, not a default export.",
   },
   {
@@ -37,10 +39,12 @@ const conventionRestrictions = [
     message: "Favor async/await over a .then() chain.",
   },
   {
-    // Vitest globals are off, so every use of `test` goes through this import.
+    // Vitest globals are off, so every use of `test` goes through an import:
+    // a named one, or a namespace (`v.test`), which this bans outright.
     selector:
-      "ImportDeclaration[source.value='vitest'] ImportSpecifier[imported.name='test']",
-    message: "Use it() from Vitest, not test().",
+      "ImportDeclaration[source.value='vitest'] :matches(ImportSpecifier[imported.name='test'], ImportNamespaceSpecifier)",
+    message:
+      'Use it() from Vitest, not test(), and import it by name (`import { it } from "vitest"`).',
   },
 ];
 

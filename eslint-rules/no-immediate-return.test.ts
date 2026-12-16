@@ -15,6 +15,8 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
     "function f() { const handler = () => 1; return handler; }",
     "function f() { const h = function () {}; return h; }",
     "function f() { const Foo = class {}; return Foo; }",
+    "type Fn = () => number; function f() { const h = (() => 1) as Fn; return h; }",
+    "type Fn = () => number; function f() { const h = (() => 1) satisfies Fn; return h; }",
   ],
   invalid: [
     {

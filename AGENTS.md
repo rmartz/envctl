@@ -13,7 +13,7 @@ Always use `pnpm` (never `npm` or `yarn`).
 
 ```bash
 pnpm build                  # Compile to dist/ (tsc) and chmod the envctl bin
-pnpm typecheck              # Type-check src/ and eslint-rules/ (tsc --noEmit)
+pnpm typecheck              # Type-check src/ (not tests) and eslint-rules/
 pnpm lint                   # ESLint (fails on any warning)
 pnpm format                 # Prettier --write
 pnpm run format:check       # Prettier --check
@@ -137,11 +137,10 @@ dynamic `await import("…")` for conditionally loaded modules is still fine.
 - **Test files**: `src/__tests__/**/*.test.ts` (ESLint-enforced: a test
   elsewhere would ship in `dist/`, and a `.spec.ts` would never run). Specs for
   the local ESLint rules are the exception: they sit beside their rule in
-  `eslint-rules/`. Keep
-  under ~300 lines (split at ~360); 720 is the ratchet threshold for tests —
-  oversized existing files must trend downward, and new additions cannot start
-  above it. When a suite grows large, split it into a `{module}-tests/` directory
-  with domain-specific files.
+  `eslint-rules/`. Keep under ~300 lines (split at ~360); 720 is the ratchet
+  threshold for tests — oversized existing files must trend downward, and new
+  additions cannot start above it. When a suite grows large, split it into a
+  `{module}-tests/` directory with domain-specific files.
 
 ## Testing
 
