@@ -23,9 +23,23 @@ function containsObjectLiteral(
 }
 
 /**
- * "No spurious variables": a variable assigned only to be returned on the next
- * line is noise, so return the expression directly. Leaves an annotated
- * variable alone (`const x: Foo = …` can be there for its type check), and only
+ * True when `init` is an anonymous function or class, which takes its `.name`
+ * from the variable: returning it directly would change that name.
+ */
+function namesAnonymousValue(init: TSESTree.Expression): boolean {
+  return (
+    init.type === AST_NODE_TYPES.ArrowFunctionExpression ||
+    ((init.type === AST_NODE_TYPES.FunctionExpression ||
+      init.type === AST_NODE_TYPES.ClassExpression) &&
+      init.id === null)
+  );
+}
+
+/**
+ * "No spurious variables": a variable assigned only to be returned by the next
+ * statement is noise, so return the expression directly. Leaves an annotated
+ * variable alone (`const x: Foo = …` can be there for its type check), and one
+ * that names an anonymous function or class (it sets `.name`). It only
  * auto-fixes when no comment would be lost. An initializer that contains an
  * object literal anywhere is reported but not fixed: returned directly, the
  * literal becomes subject to excess-property checks against the return type,
@@ -38,11 +52,11 @@ export const noImmediateReturn = createRule({
     fixable: "code",
     docs: {
       description:
-        "Disallow assigning a variable only to return it on the next line.",
+        "Disallow assigning a variable only to return it in the next statement.",
     },
     messages: {
       immediate:
-        "`{{name}}` is only returned on the next line. Return the expression directly.",
+        "`{{name}}` is only returned by the next statement. Return the expression directly.",
     },
     schema: [],
   },
@@ -69,6 +83,7 @@ export const noImmediateReturn = createRule({
           next.argument.name !== declarator.id.name
         )
           return;
+        if (namesAnonymousValue(declarator.init)) return;
         const [variable] = sourceCode.getDeclaredVariables(declarator);
         const reads = variable?.references.filter((ref) => ref.isRead()) ?? [];
         if (reads.length !== 1) return;

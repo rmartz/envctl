@@ -5,12 +5,16 @@ import tseslint from "typescript-eslint";
 
 import { localPlugin } from "./eslint-rules/index.ts";
 
-// The AGENTS.md Code Conventions, enforced so review never has to catch them
-// by eye. A later block that sets `no-restricted-syntax` replaces this list
+// Conventions from AGENTS.md (Code Conventions, TypeScript, Testing), enforced
+// so review never has to catch them by eye. A later block that sets `no-restricted-syntax` replaces this list
 // rather than adding to it, so such a block spreads it back in.
 const conventionRestrictions = [
   {
     selector: "ExportDefaultDeclaration",
+    message: "Use a named export, not a default export.",
+  },
+  {
+    selector: "ExportSpecifier[exported.name='default']",
     message: "Use a named export, not a default export.",
   },
   {
@@ -33,7 +37,9 @@ const conventionRestrictions = [
     message: "Favor async/await over a .then() chain.",
   },
   {
-    selector: "CallExpression[callee.name='test'][callee.type='Identifier']",
+    // Vitest globals are off, so every use of `test` goes through this import.
+    selector:
+      "ImportDeclaration[source.value='vitest'] ImportSpecifier[imported.name='test']",
     message: "Use it() from Vitest, not test().",
   },
 ];

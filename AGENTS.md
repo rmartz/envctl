@@ -13,7 +13,7 @@ Always use `pnpm` (never `npm` or `yarn`).
 
 ```bash
 pnpm build                  # Compile to dist/ (tsc) and chmod the envctl bin
-pnpm typecheck              # Type-check only (tsc --noEmit)
+pnpm typecheck              # Type-check src/ and eslint-rules/ (tsc --noEmit)
 pnpm lint                   # ESLint (fails on any warning)
 pnpm format                 # Prettier --write
 pnpm run format:check       # Prettier --check
@@ -101,6 +101,8 @@ When you add a rule or check:
 - **Land it as an error, with every existing violation fixed** in the same PR.
   If that cleanup is too large for the PR at hand, open an issue carrying the
   ready rule and the violation count instead of a warning nobody acts on.
+  (The repo-hygiene `okf` and `docs-links` checks seeded at `warn`, below,
+  predate this.)
 - **Delete the prose it replaces,** or cut it to a pointer at the rule. Two
   statements of one convention drift, and the prose is the one that goes stale.
 - **Scope exceptions in config** (`files` / `ignores`), not with blanket
@@ -133,7 +135,9 @@ dynamic `await import("…")` for conditionally loaded modules is still fine.
   hard-caps source at 480 and the `check:file-length` ratchet enforces it in CI.
   Split large files by logical concern.
 - **Test files**: `src/__tests__/**/*.test.ts` (ESLint-enforced: a test
-  elsewhere would ship in `dist/`, and a `.spec.ts` would never run). Keep
+  elsewhere would ship in `dist/`, and a `.spec.ts` would never run). Specs for
+  the local ESLint rules are the exception: they sit beside their rule in
+  `eslint-rules/`. Keep
   under ~300 lines (split at ~360); 720 is the ratchet threshold for tests —
   oversized existing files must trend downward, and new additions cannot start
   above it. When a suite grows large, split it into a `{module}-tests/` directory

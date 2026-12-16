@@ -11,8 +11,18 @@ ruleTester.run("no-immediate-return", noImmediateReturn, {
     "function f() { const x = () => x; return x; }",
     "function f() { const { a } = { a: 1 }; return a; }",
     "function f() { var x = 1; return x; }",
+    // The variable names an anonymous function or class (`.name`).
+    "function f() { const handler = () => 1; return handler; }",
+    "function f() { const h = function () {}; return h; }",
+    "function f() { const Foo = class {}; return Foo; }",
   ],
   invalid: [
+    {
+      // A named function expression keeps its own name.
+      code: "function f() { const h = function named() {}; return h; }",
+      errors: [{ messageId: "immediate", data: { name: "h" } }],
+      output: "function f() { return function named() {}; }",
+    },
     {
       code: "function f() { const total = 1 + 2; return total; }",
       errors: [{ messageId: "immediate", data: { name: "total" } }],

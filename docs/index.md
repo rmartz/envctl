@@ -60,3 +60,7 @@ a page is added when it is next touched). The release config is checked by the
 shared [semantic-release-ci](https://github.com/rmartz/semantic-release-ci)
 `release-check` workflow, which proves it renders release notes with the shared
 toolchain before a release depends on it.
+
+The repo's own ESLint rules live in the local plugin under `eslint-rules/`,
+which `pnpm lint` runs in CI; its [AGENTS.md](../eslint-rules/AGENTS.md) says
+how to write, test and enable a rule.
