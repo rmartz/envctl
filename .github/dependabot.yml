@@ -61,6 +61,7 @@ updates:
           - "eslint"
           - "@eslint/js"
           - "typescript-eslint"
+          - "@typescript-eslint/*"
           - "globals"
           - "prettier"
       js-yaml:
