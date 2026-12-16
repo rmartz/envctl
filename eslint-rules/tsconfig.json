@@ -1,0 +1,18 @@
+{
+  // Type-checks the local ESLint plugin, which Node runs directly by stripping
+  // types: so `.ts` import extensions and erasable syntax only. `pnpm
+  // typecheck` and type-aware ESLint both use this project.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["*.ts"]
+}

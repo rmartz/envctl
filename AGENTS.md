@@ -70,6 +70,45 @@ place to edit and no duplicate copy to fall out of sync.
   [`rmartz/repo-hygiene`](https://github.com/rmartz/repo-hygiene) (run via
   `.github/workflows/repo-hygiene.yml`).
 
+## Preventing Recurrence
+
+A real review finding, whether from a person, a bot, a self-review or a CI
+failure, is two jobs: fix this instance, then make the next one impossible to
+merge. For the second, take the first rung below that can catch the mistake
+reliably, meaning it tells the wrong form from the right one without false
+alarms:
+
+1. **Design it out.** Change a type, signature or module boundary so the
+   mistake can't be written: a narrower type, a required parameter, one owning
+   function instead of copies.
+2. **Turn on an existing check.** A stricter `tsconfig` flag, a core ESLint or
+   typescript-eslint rule, or a `no-restricted-syntax` / `no-restricted-imports`
+   entry in `eslint.config.mjs` whose message names the right move.
+3. **Write a custom rule** in the local plugin, [`eslint-rules/`](eslint-rules/AGENTS.md).
+   This is the strongly favored rung whenever the mistake shows in the syntax
+   tree or the types and no existing rule fits: a rule and its `RuleTester`
+   spec cost about what the prose would, and then run on every PR for free.
+4. **Another automated check.** A test that pins the behavior, a `scripts/`
+   check run in CI, or a repo-hygiene check for things outside source code.
+5. **Prose, last.** A comment at the trap, or a line in this file, only for
+   judgment no check can make (naming quality, where to split a module, test
+   design). Prose works only when someone reads and heeds it.
+
+A one-off that no reasonable rule could catch needs only the fix; say so.
+
+When you add a rule or check:
+
+- **Land it as an error, with every existing violation fixed** in the same PR.
+  If that cleanup is too large for the PR at hand, open an issue carrying the
+  ready rule and the violation count instead of a warning nobody acts on.
+- **Delete the prose it replaces,** or cut it to a pointer at the rule. Two
+  statements of one convention drift, and the prose is the one that goes stale.
+- **Scope exceptions in config** (`files` / `ignores`), not with blanket
+  disables. A single justified exception is
+  `// eslint-disable-next-line <rule> -- <reason>`.
+- **Record the rung** with the finding's triage: the rule or check that now
+  prevents it, the issue that proposes it, or why none fits.
+
 ## TypeScript
 
 - Strict mode throughout (`tsconfig` `strict: true`); no `any` or `@ts-ignore`
@@ -83,20 +122,18 @@ place to edit and no duplicate copy to fall out of sync.
 ## Code Conventions
 
 ESLint enforces these (see `eslint.config.mjs`): **named exports** (no default
-export), **no IIFEs**, and module-level `import type { … }` over inline
-`import("…").Type`. A dynamic `await import("…")` for conditionally loaded
-modules is still fine.
-
-- **No spurious variables.** Do not assign a value only to return it on the next
-  line — return the expression directly. (Not ESLint-enforced — a review
-  judgment.)
+export), **no IIFEs**, module-level `import type { … }` over inline
+`import("…").Type`, and **no spurious variables** (`local/no-immediate-return`:
+return the expression instead of a variable assigned only to be returned). A
+dynamic `await import("…")` for conditionally loaded modules is still fine.
 
 ## File Organization
 
 - **Source files**: keep under ~200 lines (split at ~240). ESLint `max-lines`
   hard-caps source at 480 and the `check:file-length` ratchet enforces it in CI.
   Split large files by logical concern.
-- **Test files**: use the `.test.ts` extension, under `src/__tests__/`. Keep
+- **Test files**: `src/__tests__/**/*.test.ts` (ESLint-enforced: a test
+  elsewhere would ship in `dist/`, and a `.spec.ts` would never run). Keep
   under ~300 lines (split at ~360); 720 is the ratchet threshold for tests —
   oversized existing files must trend downward, and new additions cannot start
   above it. When a suite grows large, split it into a `{module}-tests/` directory
