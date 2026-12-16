@@ -16,7 +16,7 @@ const conventionRestrictions = [
   },
   {
     selector:
-      "ExportSpecifier[exported.name='default'], ExportSpecifier[exported.value='default'], ExportAllDeclaration[exported.name='default']",
+      "ExportSpecifier[exported.name='default'], ExportSpecifier[exported.value='default'], ExportAllDeclaration[exported.name='default'], ExportAllDeclaration[exported.value='default']",
     message: "Use a named export, not a default export.",
   },
   {
@@ -42,7 +42,7 @@ const conventionRestrictions = [
     // Vitest globals are off, so every use of `test` goes through an import:
     // a named one, or a namespace (`v.test`), which this bans outright.
     selector:
-      "ImportDeclaration[source.value='vitest'] :matches(ImportSpecifier[imported.name='test'], ImportNamespaceSpecifier)",
+      "ImportDeclaration[source.value='vitest'] :matches(ImportSpecifier[imported.name='test'], ImportSpecifier[imported.value='test'], ImportNamespaceSpecifier)",
     message:
       'Use it() from Vitest, not test(), and import it by name (`import { it } from "vitest"`).',
   },
