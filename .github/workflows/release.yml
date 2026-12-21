@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   release:
-    uses: rmartz/semantic-release-ci/.github/workflows/semantic-release.yml@60172e93d18a123f82ec7246c84acffa00210d8d # v3.0.6
+    uses: rmartz/semantic-release-ci/.github/workflows/semantic-release.yml@9c954629d2d90bbceb6c91e200039a65535e535f # v3.0.8
     with:
       # Build dist/ before @semantic-release/npm packs it; the shared workflow
       # installs this repo's dependencies (pnpm, frozen lockfile) first.
